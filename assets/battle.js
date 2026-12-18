@@ -1171,7 +1171,8 @@ function commanderAbilityText(s){return "👑 "+s.commander.card.name+": "+s.com
 function showInspect(card,extra){
   $("lightbox-img").src=card.img;
   $("lightbox-img").alt=card.name+" — "+card.type+" card, enlarged";
-  $("lightbox-caption").innerHTML="<b>"+esc(card.name)+"</b> · "+esc(card.cls)+" · "+esc(card.type)
+  $("lightbox-caption").innerHTML=(card.alt?'<span class="alt-badge">✦ ALT ART</span> ':"")
+    +"<b>"+esc(card.name)+"</b> · "+esc(card.cls)+" · "+esc(card.type)
     +(card.cost!=null&&card.type!=="Faction"?" · "+card.cost+" Core"+(card.pips?" ("+card.pips+"◆)":""):"")
     +(card.atk!=null?" · "+card.atk+"/"+card.hp:"")
     +(extra?"<br>"+extra:"")+"<br>"+esc(card.ability);
@@ -1228,7 +1229,12 @@ function buildPickers(){
   [["pick-you",function(i){pickYou=i;}],["pick-cpu",function(i){pickCpu=i;}]].forEach(function(pair){
     var el=$(pair[0]); el.innerHTML="";
     FACTIONS.forEach(function(f,i){
-      var b=document.createElement("button");b.className="faction-btn pick-btn";
+      if(i===0||(f.alt&&!FACTIONS[i-1].alt)){
+        var lab=document.createElement("span");lab.className="deck-group-label";
+        lab.textContent=f.alt?"✦ Alt Decks — Fluxana style, same cards":"Original Decks";
+        el.appendChild(lab);
+      }
+      var b=document.createElement("button");b.className="faction-btn pick-btn"+(f.alt?" alt-btn":"");
       b.style.setProperty("--dot",f.accent);
       b.innerHTML='<span class="dot"></span>'+esc(f.name);
       b.setAttribute("aria-pressed",String((pair[0]==="pick-you"?pickYou:pickCpu)===i));
@@ -1247,7 +1253,9 @@ function buildPickers(){
   $("difficulty-note").textContent=pickDifficulty==="hard"
     ?"Hard: keeps a protector in its Commander column, reserves Core to Core Break your attacks, kills units that can reach its Commander, and plays its best-value line. Same rules, no peeking at your hand."
     :"Normal: the original CPU — attacks greedily and often leaves its Commander exposed.";
-  $("pick-summary").textContent="You: "+FACTIONS[pickYou].name+"  vs  CPU: "+FACTIONS[pickCpu].name+(pickYou===pickCpu?" (mirror match)":"")+" · "+(pickDifficulty==="hard"?"Hard":"Normal")+" CPU";
+  $("pick-summary").textContent="You: "+FACTIONS[pickYou].name+"  vs  CPU: "+FACTIONS[pickCpu].name
+    +(pickYou===pickCpu?" (mirror match)":FACTIONS[pickYou].id===FACTIONS[pickCpu].id?" (same faction — Alt vs Original)":"")
+    +" · "+(pickDifficulty==="hard"?"Hard":"Normal")+" CPU";
 }
 function showView(battle){
   document.body.classList.toggle("battle-mode",battle);
@@ -1586,6 +1594,7 @@ function unitHTML(s,u,sideIdx){
     +(ready?" ready":"")+(u.acted&&G.turnSide===sideIdx&&G.phase==="main"?" acted":"")+(flashUid===u.uid?" evolved":"")+animCls
     +'" data-side="'+sideIdx+'" data-uid="'+u.uid+'" aria-label="'+esc(u.card.name)+", "+E.atkOf(s,u)+" ATK, "+hp+" of "+mx+" HP"+fxSummaryText(s,u,sideIdx)+'" title="'+esc(u.card.name+" — "+u.card.ability)+'">'
     +'<img class="art" src="'+u.card.img+'" alt="">'+chip
+    +(u.card.alt?'<span class="alt-badge" title="Alt deck card — Fluxana-style art">✦ ALT</span>':"")
     +(ready?'<span class="ready-badge" title="Ability ready — tap">✦</span>':"")
     +'<span class="badges">'+statusBadges(s,u,sideIdx)+"</span>"+modPillsHTML(s,u)
     +(u.tool?'<span class="tool-badge" title="Tool: '+esc(u.tool.name)+'"><img src="'+u.tool.thumb+'" alt=""></span>':"")
@@ -2185,7 +2194,7 @@ function render(){
       var can=sideIdx===0&&G.phase==="main"&&G.turnSide===0&&!a.used&&E.canAfford(s,a.card)&&E.ancestorOptions(G,s,a).length>0&&!busy;
       return '<button class="anc'+(a.used?" used":"")+(can?" can":"")+(sel&&sel.kind==="ancestor"&&sel.anc===a?" selected":"")
         +'" data-anc="'+i+'" data-side="'+sideIdx+'" aria-label="Ancestor '+esc(a.card.name)+(a.used?", in play or spent":", 8 Core")+'" title="'+esc(a.card.name+" — "+a.card.ability)+'">'
-        +'<img class="art" src="'+a.card.thumb+'" alt="">'+ancFxPill(a.card,a.used,can)
+        +'<img class="art" src="'+a.card.thumb+'" alt="">'+(a.card.alt?'<span class="alt-badge">✦ ALT</span>':"")+ancFxPill(a.card,a.used,can)
         +(can?'<span class="ready-badge">✦</span>':"")
         +'<span class="anc-cost">'+(a.used?"★ in play":"8◆")+'</span><span class="anc-name">★ '+esc(a.card.name.split(",")[0])+"</span></button>";
     }).join("");
@@ -2198,7 +2207,7 @@ function render(){
     var c=h.card,playable=handPlayable(you,c),why=playable?"":handWhy(you,c),fresh=!!drawnUids[h.uid];
     return '<button class="hand-card'+(sel&&sel.kind==="hand"&&sel.uid===h.uid?" selected":"")+(playable?" playable":" dim")+(fresh?" just-drawn":"")
       +'" data-hand="'+h.uid+'" aria-label="'+esc(c.name)+'" title="'+esc(c.name+" — "+c.ability)+'">'
-      +'<img class="art" src="'+c.thumb+'" alt="">'
+      +'<img class="art" src="'+c.thumb+'" alt="">'+(c.alt?'<span class="alt-badge">✦ ALT</span>':"")
       +'<span class="cost-orb" title="Core cost">'+(c.type==="Faction"?"🏳":c.cost+"◆")+"</span>"+handFxPills(c)
       +(playable?'<span class="ready-badge">✦</span>':"")
       +(fresh?'<span class="new-badge">🃏 NEW</span>':"")
@@ -2220,7 +2229,7 @@ function render(){
     var can=G.phase==="main"&&G.turnSide===0&&you.core>=h.card.cost+1&&!E.nameOnBoard(you,h.card)&&E.deploySlots(you,h.card).length>0;
     return '<button class="anc fallen-card'+(can?" can":"")+(sel&&sel.kind==="fallen"&&sel.uid===h.uid?" selected":"")
       +'" data-fallen="'+h.uid+'" title="Fallen — redeploy for '+(h.card.cost+1)+' Core">'
-      +'<img class="art" src="'+h.card.thumb+'" alt="">'+ancFxPill(h.card,false,can)+'<span class="anc-cost">'+(h.card.cost+1)+'◆</span>'
+      +'<img class="art" src="'+h.card.thumb+'" alt="">'+(h.card.alt?'<span class="alt-badge">✦ ALT</span>':"")+ancFxPill(h.card,false,can)+'<span class="anc-cost">'+(h.card.cost+1)+'◆</span>'
       +'<span class="anc-name">♻ '+esc(h.card.name)+"</span></button>";
   }).join("");
   var phaseTxt="";
@@ -2293,6 +2302,7 @@ function stepsHTML(step){
 }
 function popArtHTML(card,sub,atk,hp,tool,mods){
   return '<div class="pop-art"><img src="'+card.img+'" alt="">'
+    +(card.alt?'<span class="alt-badge">✦ ALT ART</span>':"")
     +(tool?'<span class="tool-badge" title="Tool: '+esc(tool.name)+'"><img src="'+tool.thumb+'" alt=""></span>':"")
     +'<div class="pop-name">'+esc(card.name)+'</div><div class="pop-sub">'+esc(sub)+"</div>"
     +(atk!=null?'<span class="orb atk">'+atk+'</span><span class="orb hp">'+hp+"</span>":"")

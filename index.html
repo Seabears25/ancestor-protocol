@@ -83,6 +83,25 @@
         background: color-mix(in srgb, var(--dot) 30%, transparent);
         border-color: var(--dot);
       }
+      .faction-btn.alt-btn { border-style: dashed; }
+      .deck-group-label {
+        flex-basis: 100%; font-size: 12px; font-weight: 800; letter-spacing: .12em;
+        text-transform: uppercase; color: #f0abfc; margin: 10px 0 0;
+        text-shadow: 0 1px 6px rgba(0,0,0,.85);
+      }
+      .deck-group-label:first-child { margin-top: 0; }
+      .alt-badge {
+        display: inline-block; padding: 2px 8px; border-radius: 999px;
+        font-size: 10px; font-weight: 900; letter-spacing: .08em; color: #2a0a2e;
+        background: linear-gradient(90deg, #f0abfc, #fda4af);
+        box-shadow: 0 3px 10px rgb(0 0 0/.55); white-space: nowrap;
+      }
+      .slide .alt-badge { position: absolute; z-index: 2; top: 12px; right: 12px; font-size: 11px; padding: 3px 10px; }
+      .thumb .alt-badge { position: absolute; z-index: 2; top: 4px; left: 4px; font-size: 8.5px; padding: 1px 6px; }
+      #battle-game .unit .alt-badge { position: absolute; z-index: 4; top: 29px; left: 5px; }
+      #battle-game .hand-card .alt-badge { position: absolute; z-index: 4; top: 32px; left: 4px; }
+      #battle-game .anc .alt-badge { position: absolute; z-index: 3; top: 4px; left: 4px; }
+      .pop-art .alt-badge { position: absolute; z-index: 3; top: 10px; left: 10px; }
 
       .faction-meta { margin-bottom: 6px; }
       .faction-meta .identity { font-size: 15px; margin: 0 0 4px; }
@@ -115,7 +134,7 @@
       .viewport.dragging { cursor: grabbing; }
       .track { display: flex; gap: 20px; will-change: transform; }
       .track.animate { transition: transform .48s cubic-bezier(.22, .9, .28, 1); }
-      .slide { flex: none; width: var(--cardw); }
+      .slide { position: relative; flex: none; width: var(--cardw); }
       .slide img {
         display: block; width: 100%; aspect-ratio: 5 / 7; object-fit: cover;
         border-radius: 18px; user-select: none; -webkit-user-drag: none;
@@ -1135,7 +1154,7 @@
     <main>
       <header>
         <h1>Ancestor <span class="thin">Protocol</span></h1>
-        <p class="subtitle">10 factions · 60-card decks + Commander &amp; both Ancestors · 630 cards, 180 unique designs</p>
+        <p class="subtitle">10 factions + 10 Alt decks (Fluxana-style art) · 60-card decks + Commander &amp; both Ancestors · 180 designs in two art styles</p>
       </header>
 
 
@@ -1161,6 +1180,7 @@
             <p><b>Commander life</b> is printed HP + 44 (~50). Commander falls = you lose. Board is <b>3 Front + 3 Back</b> per side; columns matter — the Front card directly in front of a Back target is the only one that can <b>Core Break</b> (1 reserved Core, negate the attack, +1 Shield).</p>
             <p><b>Opening Guard Draw:</b> draw 7, redraw once if under 2 Rank 1 or no Faction, deploy 1 Faction, place up to 2 Rank 1 protectors with 3 Guard Core. <b>No attacks on Turn 1.</b> A <b>coin flip decides who goes first</b> (fair 50/50): first player draws 1 on Turn 1, second player draws 2 as compensation, <b>then each of you draws 1 at the start of every turn after that</b> — watch for the 🃏 banner and the NEW card in your hand. No hand limit, so a draw is never blocked.</p>
             <p><b>Core per turn = Faction cards in play</b> (max 10, no carry-over; leftover is your Core Break fund). Deploy 1 Faction/turn. Everything costs Core: deploy/Rank Up/Tool at printed cost (pips ◆ need that many Faction in play), <b>attack 1</b>, Channel 2, Core Defend/Core Attack/Core Break/Move 1 each. Rank 2 goes on its specific Rank 1 (not the turn it deployed); Tools stay through Rank Up, 1 per Warrior. Both <b>8-Core Ancestors</b> wait face-up in your Command Zone. Fallen Rank 1s can redeploy for printed +1. Deck-out = 1 Commander damage per missed draw. No retaliation damage.</p>
+            <p><b>✦ Alt decks:</b> every faction also has an <b>(Alt)</b> deck — the same 63 cards, stats and rules in Fluxana-style cel-shaded art, marked with an <b>ALT</b> badge. Pick Alt for you, the CPU, both, or neither: Alt vs Original matchups play exactly the same game.</p>
             <p><b>Hard CPU</b> guards its Commander column, reserves Core to Core Break your Back Line attacks, kills the units that can reach its Commander, and picks its best-value play each step — same rules, same Core, no peeking at your hand. <b>Normal</b> is the original, easier CPU.</p>
             <p><b>Faction abilities</b> are shown on each side's bar (Mark, Burning, Tribute, Momentum, Formation, Rebirth/Curse, Mana, Blind, Knots, Shield) with counters; spend buttons appear above your hand when you can use them. Long-press / right-click any card — or tap Inspect — to see the full card. The battle log stays off the battle screen: tap <b>📜 Log</b> (red dot = new entries) to pop it up, with a fullscreen toggle inside.</p>
             <p>Front protects Back from melee — Back is reached by Volley, Charge, Dive, Channel, or through an empty Front column. Guard must be attacked first by melee. Tap a glowing ✦ card — it pops up with its ATTACKS and DEFENSE choices, then pick a target and confirm the Core cost. The CPU plays the same rules and its turn plays out step by step in the log.</p>
@@ -1238,9 +1258,9 @@
 
       <section class="repo" id="repo" aria-label="GitHub repository">
         <h2>Ancestor Protocol — GitHub Repo</h2>
-        <p>A trading card game of warrior cultures rebuilt with fantasy automation. This page <b>is</b> the repo's playable site: browse all 10 faction decks above, or hit <b>⚔️ Battle vs CPU</b> and play a full game in the browser. No build step, no dependencies — plain HTML, CSS, and JavaScript with relative asset paths, ready for <b>GitHub Pages</b>.</p>
+        <p>A trading card game of warrior cultures rebuilt with fantasy automation. This page <b>is</b> the repo's playable site: browse all 10 faction decks (plus their 10 ✦ Alt decks in Fluxana-style art) above, or hit <b>⚔️ Battle vs CPU</b> and play a full game in the browser. No build step, no dependencies — plain HTML, CSS, and JavaScript with relative asset paths, ready for <b>GitHub Pages</b>.</p>
         <div class="badges">
-          <span class="badge">10 factions</span><span class="badge">60-card decks</span>
+          <span class="badge">10 factions</span><span class="badge">10 Alt decks ✦</span><span class="badge">60-card decks</span>
           <span class="badge">180 unique card designs</span><span class="badge">Battle vs CPU</span>
           <span class="badge">Hard CPU</span><span class="badge">No build step</span>
         </div>
@@ -1251,9 +1271,12 @@
 ├── .nojekyll           ← serve files as-is on GitHub Pages
 └── assets/
     ├── data.js         ← all 10 factions, decks &amp; card data
+    ├── alt-decks.js    ← adds the 10 Alt decks (same cards, Alt art)
     ├── battle.js       ← battle engine, CPU &amp; animations
     ├── cards/          ← full card art, 18 designs × 10 factions
-    └── thumbs/         ← thumbnail art for the deck grid</pre>
+    ├── thumbs/         ← thumbnail art for the deck grid
+    ├── alt-cards/      ← Alt (Fluxana-style) full card art, same 180 designs
+    └── alt-thumbs/     ← Alt thumbnail art</pre>
         <h3>Play it</h3>
         <ul>
           <li><b>On GitHub Pages:</b> enable Pages for the repo root — <code>index.html</code> is served as-is.</li>
@@ -1265,7 +1288,7 @@ python3 -m http.server 8000
 # open http://localhost:8000</pre>
         <h3>The game</h3>
         <ul>
-          <li><b>Factions:</b> Onna-Musha, Norse, Agojie, Mexica, Mongol, Roman, Egyptian, Māori, Persian, Inca — each with its own mechanic (Mark, Shield, Burning, Tribute, Momentum, Formation, Rebirth/Curse, Mana, Blind, Knots).</li>
+          <li><b>Factions:</b> Onna-Musha, Norse, Agojie, Mexica, Mongol, Roman, Egyptian, Māori, Persian, Inca — each with its own mechanic (Mark, Shield, Burning, Tribute, Momentum, Formation, Rebirth/Curse, Mana, Blind, Knots). Each also has an <b>(Alt)</b> deck: identical cards in Fluxana-style art, selectable in the carousel and for either side in Battle.</li>
           <li><b>Cards:</b> Commander, Rank 1, Rank 2 (Rank Up the same character), Tool, and Faction cards only. Both 8-Core Ancestors start face-up in the Command Zone.</li>
           <li><b>Core</b> is the currency for everything — deploy, Rank Up, attack, Channel, move. Core per turn = Faction cards in play (max 10, no carry-over; leftover funds Core Break on the opponent's turn).</li>
           <li><b>Board:</b> 3 Front + 3 Back columns per side; Front protects Back, and only the adjacent Front defender can Core Break a Back Line attack. Commander HP is your life total.</li>
@@ -1363,6 +1386,7 @@ python3 -m http.server 8000
       </div>
     </div>
     <script src="assets/data.js"></script>
+    <script src="assets/alt-decks.js"></script>
     <script src="assets/battle.js"></script>
     <script>
       (function () {
@@ -1393,8 +1417,15 @@ python3 -m http.server 8000
 
         /* ---------- faction selector ---------- */
         FACTIONS.forEach(function (f, i) {
+          if (i === 0 || (f.alt && !FACTIONS[i - 1].alt)) {
+            var lab = document.createElement("span");
+            lab.className = "deck-group-label";
+            lab.textContent = f.alt ? "✦ Alt Decks — Fluxana style, same cards" : "Original Decks";
+            els.factions.appendChild(lab);
+          }
           var b = document.createElement("button");
-          b.className = "faction-btn";
+          b.className = "faction-btn" + (f.alt ? " alt-btn" : "");
+          b.dataset.index = i;
           b.style.setProperty("--dot", f.accent);
           b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
           b.innerHTML = '<span class="dot"></span>' + f.name;
@@ -1421,8 +1452,8 @@ python3 -m http.server 8000
 
         function selectFaction(i) {
           state.faction = i;
-          Array.prototype.forEach.call(els.factions.children, function (c, j) {
-            c.setAttribute("aria-pressed", j === i ? "true" : "false");
+          Array.prototype.forEach.call(els.factions.querySelectorAll(".faction-btn"), function (c) {
+            c.setAttribute("aria-pressed", +c.dataset.index === i ? "true" : "false");
           });
           var f = faction();
           document.documentElement.style.setProperty("--accent", f.accent);
@@ -1431,7 +1462,8 @@ python3 -m http.server 8000
           els.comp.innerHTML =
             "<b>63 cards</b> · Commander ×1 · Ancestors ×2 · Rank 1 ×" + comp["Rank 1"] +
             " · Rank 2 ×" + comp["Rank 2"] + " · Tools ×" + comp["Tool"] +
-            " · Faction ×" + comp["Faction"] + " · 18 unique designs";
+            " · Faction ×" + comp["Faction"] + " · 18 unique designs" +
+            (f.alt ? " · ✦ Alt art (Fluxana style) — same cards &amp; rules as " + f.baseName : "");
           els["thumbs-title"].textContent = f.name + " deck in order — tap a card to jump";
           buildThumbs();
           buildCarousel(0);
@@ -1448,6 +1480,12 @@ python3 -m http.server 8000
           img.loading = "lazy";
           img.draggable = false;
           d.appendChild(img);
+          if (card.alt) {
+            var ab = document.createElement("span");
+            ab.className = "alt-badge";
+            ab.textContent = "✦ ALT ART";
+            d.appendChild(ab);
+          }
           d.addEventListener("click", function () {
             if (dragMoved) return;
             if (realIndex === state.index) openLightbox(card);
@@ -1560,7 +1598,7 @@ python3 -m http.server 8000
             (state.filter === "All" ? " unique designs" : " " + state.filter + " designs") +
             " · " + c.name;
           els["art-backdrop"].style.backgroundImage = 'url("' + c.img + '")';
-          els["i-eyebrow"].textContent = (c.rarity ? c.rarity + " · " : "") + c.type;
+          els["i-eyebrow"].textContent = (c.rarity ? c.rarity + " · " : "") + c.type + (c.alt ? " · ✦ ALT ART" : "");
           els["i-name"].textContent = c.name;
           els["i-cls"].textContent = c.cls;
           var stats = [];
@@ -1598,6 +1636,12 @@ python3 -m http.server 8000
             img.alt = "";
             img.loading = "lazy";
             b.appendChild(img);
+            if (c.alt) {
+              var ab = document.createElement("span");
+              ab.className = "alt-badge";
+              ab.textContent = "✦ ALT";
+              b.appendChild(ab);
+            }
             if (c.copies > 1) {
               var badge = document.createElement("span");
               badge.className = "badge";
@@ -1637,6 +1681,7 @@ python3 -m http.server 8000
           els["lightbox-img"].src = card.img;
           els["lightbox-img"].alt = card.name + " — " + card.type + " card, enlarged";
           document.getElementById("lightbox-caption").innerHTML =
+            (card.alt ? '<span class="alt-badge">✦ ALT ART</span> ' : "") +
             "<b>" + card.name + "</b> · " + card.cls + " · " + card.type +
             (card.cost != null && card.type !== "Faction" ? " · " + card.cost + " Core" : "") +
             (card.atk != null ? " · " + card.atk + "/" + card.hp : "") +
