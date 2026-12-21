@@ -142,6 +142,8 @@ function doDeployFaction(G,s,handUid){
   removeFromHand(s,handUid); s.factionInPlay++; s.factionDeployedThisTurn++;
   if(G.phase==="setup")s.setupFactionDone=true;
   G.logFn(s.label+" deploys Faction "+h.card.name+" ("+s.factionInPlay+" in play → "+Math.min(10,s.factionInPlay)+" Core/turn).");
+  if(G.phase!=="setup"){s.core=Math.min(10,s.core+1);
+    G.logFn("  Faction deployed: +1 Core this turn ("+s.core+").");}
   if(s.faction.id==="inca"){s.resource++;G.logFn("  Quipu: +1 Knot ("+s.resource+").");}
   if(G.phase!=="setup"&&smiths(s).length&&!s._rampUsed){s._rampUsed=true;s.core=Math.min(10,s.core+1);
     G.logFn("  Artificer ramp: +1 temporary Core ("+s.core+").");}
@@ -233,16 +235,20 @@ function legalTargets(G,s,u){
   if(G.round===1)return out; /* no Turn 1 attacks */
   u._now=G.round*2+G.turnSide;
   var reachBack=canTargetBack(s,u);
+  var ap=unitPos(s,u);
+  var volley=u.cls==="Marksman"||/VOLLEY/.test(u.card.ability);
+  function inReach(col){return !ap||(volley?Math.abs(col-ap.col)<=1:col===ap.col);}
   allUnits(opp).forEach(function(t){
     var p=unitPos(opp,t);
     if(t.isCommander&&G.round===1)return;
+    if(!inReach(p.col))return; /* attacks stay in your column; Volley reaches adjacent columns */
     if(p.line==="back"){
       if(backProtected(opp)&&!t.isCommander)return;
       if(!reachBack&&opp.front[p.col])return; /* melee only through empty column */
     } else {
       /* melee/volley into Front: Guard must be targeted first by melee */
       if(!reachBack||u.cls!=="Marksman"){
-        var guards=opp.front.filter(function(x){return x&&/GUARD/.test(x.card.ability);});
+        var guards=opp.front.filter(function(x){return x&&/GUARD/.test(x.card.ability)&&inReach(unitPos(opp,x).col);});
         if(guards.length&&guards.indexOf(t)<0&&!(u.cls==="Marksman"))return;
       }
     }
@@ -1269,7 +1275,7 @@ var CLASS_STYLE={
   Bruiser:{name:"Crush",desc:"Overflow damage past a Front target crushes the Warrior directly behind it."},
   Duelist:{name:"Dive",desc:"Dives over the Front Line to hit the Back Line; pierces Shield."},
   Rider:{name:"Charge",desc:"Charges into the Back Line the turn it deploys (Rank 2 charges every turn) for bonus damage."},
-  Marksman:{name:"Volley",desc:"Volleys over the Front Line into any enemy; splash/pierce where printed."},
+  Marksman:{name:"Volley",desc:"Volleys over the Front Line into its column or an adjacent column; splash/pierce where printed."},
   Artificer:{name:"Deploy",desc:"Smith engine: ramps Core, discounts Tools, and powers your Faction deploys."},
   Oracle:{name:"Channel",desc:"Channels faction power for 2 Core instead of attacking (Rank 1: every other turn)."},
   Tactician:{name:"Command",desc:"Commander brain: marks, buffs and directs the line from the Back."}
@@ -1363,7 +1369,7 @@ function classifyCardFx(card){
   if(/DEPLOY:/.test(a))pas("◈","DEPLOY ENGINE","Passive engine while in play: "+a);
   if(/PIERCE/.test(a))pas("◈","PIERCE","Passive: attacks ignore Shield.");
   if(/DIVE/.test(a))pas("◈","DIVE","Passive: may attack the Back Line"+(card.type==="Rank 1"?" once":" every turn")+".");
-  if(/VOLLEY/.test(a))pas("◈","VOLLEY","Passive: may target any Line over the Front Line.");
+  if(/VOLLEY/.test(a))pas("◈","VOLLEY","Passive: may target any Line over the Front Line, in its column or an adjacent column.");
   if(/CLEAVE/.test(a))pas("◈","CLEAVE","Passive: Front Line attacks splash the neighbours.");
   if(/CRUSH|overflow/.test(a))pas("◈","CRUSH","Passive: overflow damage past a Front target hits the Warrior behind.");
   if(/EXECUTE/.test(a))pas("◈","EXECUTE","Passive: +2 damage vs marked/Burning/half-HP targets.");
@@ -1552,7 +1558,7 @@ function unitFxList(s,u,sideIdx){
       add(75,"used","◈","DIVE USED","Passive trait spent: Rank 1 Dive to the Back Line was already used.");
     else add(75,"passive","◈","DIVE","Passive — may attack the Back Line"+(u.card.type==="Rank 1"?" once":" every turn")+"; pierces Shield.");
   }
-  if(/VOLLEY/.test(a))add(76,"passive","◈","VOLLEY","Passive — may target any Line over the Front Line.");
+  if(/VOLLEY/.test(a))add(76,"passive","◈","VOLLEY","Passive — may target any Line over the Front Line, in its column or an adjacent column.");
   if(/CHARGE/.test(a))add(77,"passive","◈","CHARGE","Passive — charges into the Back Line"+(u.card.type==="Rank 1"?" on its deploy turn":" every turn")+".");
   if(/CLEAVE/.test(a))add(78,"passive","◈","CLEAVE","Passive — Front Line attacks splash the neighbours.");
   if(u.cls==="Bruiser")add(79,"passive","◈","CRUSH","Passive — overflow damage past a Front target hits the Warrior behind.");
@@ -2447,7 +2453,7 @@ function handPopupHTML(you,h){
   html+='<div class="pop-body">'+stepsHTML(1)+'<p class="pop-ability">'+esc(c.ability)+'</p><div class="pop-scroll">';
   html+='<p class="pop-group g-active">⚡ ACTIVE — PLAY THIS CARD</p>';
   if(c.type==="Faction")
-    html+=row({id:"deploy-faction",cost:0,label:"🏳 Deploy Faction",desc:"+1 Core every turn (now "+you.factionInPlay+" → "+(you.factionInPlay+1)+"). 1 Faction per turn, like attaching Energy.",reason:why});
+    html+=row({id:"deploy-faction",cost:0,label:"🏳 Deploy Faction",desc:"+1 Core this turn and every turn (now "+you.factionInPlay+" → "+(you.factionInPlay+1)+"). 1 Faction per turn, like attaching Energy.",reason:why});
   else if(c.type==="Rank 1")
     html+=row({id:"deploy",cost:G.phase==="setup"?0:c.cost,label:"▶ Deploy "+esc(c.name),dmg:c.atk,
       desc:"Then pick an open "+E.lineOf(c)+" slot."+(G.phase==="setup"?" Costs "+c.cost+" Guard Core.":""),reason:why});
@@ -2597,7 +2603,7 @@ function choose(id,handUid){
   }
   if(sel.kind==="hand"){
     var hh=you.hand.find(function(x){return x.uid===sel.uid;});sel.card=hh.card;
-    if(id==="deploy-faction")toConfirm({id:id,label:"🏳 Deploy Faction — "+hh.card.name,cost:0,confirm:"Attach Faction: +1 Core every turn ("+you.factionInPlay+" → "+(you.factionInPlay+1)+" Core/turn)."});
+    if(id==="deploy-faction")toConfirm({id:id,label:"🏳 Deploy Faction — "+hh.card.name,cost:0,confirm:"Attach Faction: +1 Core this turn and every turn ("+you.factionInPlay+" → "+(you.factionInPlay+1)+" Core/turn)."});
     else if(id==="deploy")toTarget({id:id,label:"Deploy "+hh.card.name,cost:G.phase==="setup"?0:hh.card.cost,
       targetPrompt:"pick an open slot for "+hh.card.name},null,E.deploySlots(you,hh.card));
     else if(id==="rankup-hand"){var t=E.rankUpTarget(you,hh.card);
